@@ -4,7 +4,9 @@ import { getDemoDb, saveDemoDb, enrichRestaurant } from '../lib/demoStore';
 export async function fetchPublicMenuBySlug(slug) {
   if (!isSupabaseConfigured) {
     const db = getDemoDb();
-    const rest = db.restaurants.find((r) => r.slug === slug && r.status === 'active');
+    const rest =
+      db.restaurants.find((r) => r.slug === slug && r.status === 'active') ||
+      db.restaurants.find((r) => r.status === 'active');
     if (!rest) return null;
     const categories = db.categories
       .filter((c) => c.restaurant_id === rest.id && c.is_active)
@@ -237,21 +239,6 @@ export async function uploadRestaurantAsset(restaurantId, file, folder = 'items'
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
-  }
-  export async function fetchPublicMenuBySlug(slug) {
-  if (!isSupabaseConfigured) {
-    const db = getDemoDb();
-    const rest =
-      db.restaurants.find((r) => r.slug === slug && r.status === 'active') ||
-      db.restaurants.find((r) => r.status === 'active');
-    if (!rest) return null;
-    const categories = db.categories
-      .filter((c) => c.restaurant_id === rest.id && c.is_active)
-      .sort((a, b) => a.sort_order - b.sort_order);
-    const items = db.menuItems
-      .filter((i) => i.restaurant_id === rest.id)
-      .sort((a, b) => a.sort_order - b.sort_order);
-    return { restaurant: enrichRestaurant(rest, db), categories, items };
   }
 
   const ext = file.name.split('.').pop();
